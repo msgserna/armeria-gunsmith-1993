@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Armería Gunsmith 1993</title>
+<meta name="claude:search" content="Configurador interactivo de armas en español para el mod Gunsmith 1993 de Project Zomboid. Se elige un arma, se cambian piezas, cargador y munición, y se ven el acierto, el daño, el ruido y el retroceso según las habilidades del personaje. También compara las 52 armas y dice dónde encontrar cada pieza.">
+<meta name="description" content="Monta y compara las 52 armas del mod Gunsmith 1993 de Project Zomboid: piezas, munición, estadísticas, simulador de disparos y dónde encontrar cada cosa.">
+<meta property="og:title" content="Armería Gunsmith 1993">
+<meta property="og:description" content="Monta y compara las 52 armas del mod Gunsmith 1993 de Project Zomboid: piezas, munición, estadísticas, simulador de disparos y dónde encontrar cada cosa.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#141715">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a2b' stroke-width='2.500'%3E%3Crect width='24' height='24' rx='5' fill='%23141715' stroke='none'/%3E%3Ccircle cx='12' cy='12' r='5.500'/%3E%3Cpath d='M12 3v6M12 15v6M3 12h6M15 12h6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body>
+<header class="top band">
+  <strong>Armería Gunsmith 1993</strong><button id="findb" title="Buscar (tecla /)"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M13 13l5 5M14.500 8.500a6 6 0 1 1-12 0a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span>Buscar</span></button>
+  <nav id="tabs" class="scroll" aria-label="Secciones">
+    <button data-tab="config">Configurar</button>
+    <button data-tab="recomendar">Recomiéndame</button>
+    <button data-tab="comparar">Comparar</button>
+    <button data-tab="simular">Simulador</button>
+    <button data-tab="arsenal">Mi arsenal</button>
+    <button data-tab="municion">Munición</button>
+    <button data-tab="fabricar">Fabricar munición</button>
+    <button data-tab="donde">Dónde encontrar</button>
+    <button data-tab="servidor">Servidor</button>
+    <button data-tab="metodo">Cálculos</button>
+  </nav>
+</header>
+
+<main>
+<section id="t-config">
+  <div class="peg">
+    <div class="band head">
+      <div><h1 id="gname"></h1><p><span id="gsub"></span>. <span id="ready" role="status"></span></p></div>
+      <div class="acts">
+        <button id="pick" class="main">Cambiar arma</button>
+        <button id="better">Mejorar esta arma</button>
+        <button id="tocmp">Comparar</button>
+        <button id="undo">Deshacer</button>
+        <button id="reset">De fábrica</button>
+        <button id="save">Guardar</button>
+        <button id="share">Compartir</button>
+      </div>
+    </div>
+    <div class="band"><p id="editbar" class="editbar" hidden><span id="editt"></span><button id="editback" class="main">Volver a la comparación</button></p></div>
+    <div class="band bench">
+      <div class="left">
+        <div id="stage"><div id="gun" class="gun" role="img"></div><svg id="lines" aria-hidden="true"></svg><div id="spots"></div></div>
+        <h2>Extras, lo que no se ve en la foto</h2>
+        <div id="extras"></div>
+      </div>
+      <aside class="panel">
+        <div class="pin">
+          <details id="listd"><summary>Lista para montarla</summary><div id="shop"></div><p style="padding:12px 0"><button id="toroute">Ver la ruta para conseguirla</button></p></details>
+        </div>
+      </aside>
+      <div id="slotp" role="dialog" aria-labelledby="slott" hidden></div>
+    </div>
+  </div>
+  <div id="keys" class="band keys"></div>
+
+  <div class="band cols">
+    <div class="info">
+      <div>
+        <h2>Qué nivel de Puntería hace falta</h2>
+        <p class="line"><label for="goal">Quiero acertar al menos</label>
+          <select id="goal"><option>50</option><option selected>70</option><option>85</option><option>95</option></select> <span>% de los disparos</span></p>
+        <div id="aimstep"></div>
+        <p id="need"></p>
+        <div id="levels"></div>
+      </div>
+      <div>
+        <h2>Acierto según la distancia</h2>
+        <div class="legend"><span><i class="l1"></i>Tu configuración</span><span><i class="l0"></i>De fábrica</span></div>
+        <svg id="chart" class="chart" height="300" role="img" aria-label="Probabilidad de acierto por distancia. El texto de debajo da el valor exacto."></svg>
+        <p id="tip" class="note"></p>
+        <p class="note">Toca la gráfica para fijar la distancia.</p>
+      </div>
+      <div>
+        <h2>Estadísticas del arma</h2>
+        <div class="scroll"><table id="stats"></table></div>
+        <div id="rules"></div>
+      </div>
+      <div class="dmg">
+        <h2>Daño a un zombi</h2>
+        <div class="scroll"><table id="dmg"></table></div>
+        <p id="dmgnote" class="note"></p>
+      </div>
+    </div>
+    <h2 class="big">Personaje</h2>
+    <div class="char">
+      <div>
+      <div class="presets" id="presets"></div>
+      <div id="skills"></div>
+      </div>
+      <div>
+      <h3>Rasgos</h3>
+      <div id="traits" class="checks"></div>
+      </div>
+      <div>
+      <details class="more"><summary>Más opciones<small id="moreh"></small></summary>
+        <div id="sit"></div>
+        <h3>Cómo se encuentra</h3>
+        <div id="mood"></div>
+      </details>
+      <details class="more"><summary>Estado del arma<small id="wearh"></small></summary>
+        <div id="wear"></div>
+      </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="t-recomendar" class="band" hidden>
+  <h1>Recomiéndame</h1>
+  <h2 id="rq1">¿Para qué la quieres?</h2>
+  <div id="rgoal" class="pick" role="group" aria-labelledby="rq1"></div>
+  <div class="rask">
+    <div>
+      <h2 id="rq2">¿Qué arma?</h2>
+      <div id="rmode" class="pick" role="group" aria-labelledby="rq2"></div>
+      <div id="rmine" class="sel"><label for="rgun">Tu arma</label><select id="rgun"></select></div>
+      <div id="rany"><div class="sel"><label for="rtype">Tipo</label><select id="rtype"></select></div><div class="sel"><label for="rcal">Calibre</label><select id="rcal"></select></div></div>
+    </div>
+    <div>
+      <h2>¿Qué nivel tienes?</h2>
+      <div id="rlevel"></div>
+      <div id="rdist"></div>
+      <p class="note">Los rasgos y el resto de tu personaje son los que hayas puesto en Configurar.</p>
+    </div>
+  </div>
+  <details class="more" id="rmored"><summary>Más opciones<small id="rmoreh"></small></summary><div class="in">
+    <label class="chk"><input type="checkbox" id="reasy">Solo cosas fáciles de encontrar (poco comunes, comunes o muy frecuentes)</label>
+    <label class="chk"><input type="checkbox" id="rmy">Solo con lo que tengo en Mi arsenal (la munición no se tiene en cuenta)</label>
+    <label class="chk"><input type="checkbox" id="rkeep">No cambiar el calibre del arma</label>
+    <div class="line"><label for="rkg">Peso máximo del arma, sin munición</label><input id="rkg" type="number" min="0" max="50" step="0.5" inputmode="decimal" placeholder="Sin límite"></div>
+    <div id="rno"></div>
+  </div></details>
+  <p id="rstate" class="note" role="status"></p>
+  <div id="rout" class="rout"></div>
+  <details class="more"><summary>Cómo decide</summary><div id="rhow" class="in"></div></details>
+</section>
+<section id="t-comparar" class="band" hidden>
+  <h1>Comparar</h1>
+  <div class="dhead2" id="duelh"><h2>Cara a cara</h2><button id="dswap">Intercambiar A y B</button></div>
+  <div id="duel" class="duel"></div>
+  <div class="dctl"><div id="ddist"></div><div id="dlevel"></div></div>
+  <div id="dres">
+    <p id="dsum" class="dsum" role="status"></p>
+    <div class="dcols">
+      <div>
+        <h2>Los números, enfrentados</h2>
+        <table id="dstats" class="vs"></table>
+        <p id="dpel" class="note" hidden>Solo una de las dos dispara perdigones. Su daño es por perdigón, así que esa fila no tiene ganadora.</p>
+      </div>
+      <div>
+        <h2>Cuál va mejor para cada cosa</h2>
+        <ul id="duses" class="duses"></ul>
+        <p class="note">No mira un solo número. «Más daño», por ejemplo, también cuenta los tiros que fallas, el retroceso y lo que tardas en apuntar. Son los criterios de Recomiéndame, a la distancia que has puesto arriba. En escopetas cuenta un solo perdigón.</p>
+        <h2>Acierto según la distancia</h2>
+        <p id="dspan"></p>
+        <div class="legend"><span><i class="l1"></i>Arma A</span><span><i class="lb"></i>Arma B</span></div>
+        <svg id="dchart" class="chart" height="300" role="img" aria-label="Probabilidad de acierto de las dos armas por distancia. El texto de debajo da el valor exacto."></svg>
+        <p id="dtip" class="note"></p>
+      </div>
+    </div>
+    <h2>En qué se diferencian</h2>
+    <div id="ddiff" class="vs"></div>
+    <details class="more" id="dsame"><summary id="dsamet"></summary><ul id="dsamel" class="dsamel"></ul></details>
+  </div>
+  <h2 class="big">Las 52 armas, con tu personaje</h2>
+  <p>Pulsa A o B junto a un arma para ponerla en el cara a cara.</p>
+  <p id="cmpnote"></p>
+  <div class="line"><label for="cmpq">Buscar</label><input id="cmpq" type="search" placeholder="Nombre o calibre">
+  <label for="cmpsort">Ordenar por</label><select id="cmpsort"></select></div>
+  <div class="scroll"><table id="cmp" class="stack"></table></div>
+</section>
+
+<section id="t-simular" class="band" hidden>
+  <h1>Simulador de disparos</h1>
+  <p id="zno" class="warn" hidden>A tu arma le faltan piezas y no dispara. Complétala en Configurar.</p>
+  <div id="zyes">
+    <p>Apunta y haz clic, o toca al zombi. Con armas automáticas, mantén pulsado.</p>
+    <div class="zmain">
+      <div>
+        <div id="zview" class="zview" role="group" aria-label="Vista"><button data-zv="front">De frente</button><button data-zv="iso">Como en el juego</button><label id="zzoom">Zoom del juego <select id="zz"></select></label></div>
+        <div id="zstage"><canvas id="z3d" role="img" aria-label="Zombi delante de una diana. El resultado de cada tiro también sale en la lista de tiros."></canvas>
+          <p id="zflat" hidden>Tu navegador no puede mostrar el zombi en 3D. Puedes disparar con el botón y elegir abajo dónde apuntas.</p>
+          <div id="zfloat" aria-hidden="true"></div><div id="zret" aria-hidden="true"></div><div id="zhp"></div><div id="zmsg" role="status" hidden></div></div>
+        <p id="zcap"></p>
+        <div class="zctl"><button id="zfire" class="main">Disparar</button><span id="zammo"></span><label id="zmodel">Modo <select id="zmode"></select></label><button id="zsound" aria-pressed="false">Sonido: no</button></div>
+        <p id="zodds"></p>
+      </div>
+      <div><div id="zgun"></div><div id="zset"></div></div>
+    </div>
+    <details class="more"><summary>Lista de tiros</summary><ol id="zlog" class="zlog"></ol></details>
+    <div class="zhead"><h2>En 1.000 zombis, apuntando</h2><select id="zsel" aria-label="Dónde apuntas"></select><button id="zagain">Probar otras 1.000 veces</button></div>
+    <div class="zcols"><div id="zsum" role="status"></div><div id="zhist"></div></div>
+    <p class="note">Si aciertas o no, el daño y el crítico se calculan como en el juego. El punto exacto de cada agujero es un dibujo. Un solo zombi, quieto y sin protección. Se supone que antes de cada tiro vuelves a apuntar tanto como hayas puesto en «Tiempo apuntando», en Configurar: en el juego, si disparas muy seguido, aciertas menos.</p>
+  </div>
+</section>
+
+<section id="t-arsenal" class="band" hidden>
+  <h1>Mi arsenal</h1>
+  <p id="asum" role="status"></p>
+  <div class="line"><label for="aq">Buscar</label><input id="aq" type="search" placeholder="Arma, pieza o cargador">
+  <label for="ak">Ver</label><select id="ak"><option value="">Todo</option><option value="gun">Armas</option><option value="part">Piezas</option><option value="mag">Cargadores</option></select>
+  <label class="chk"><input type="checkbox" id="aonly">Solo lo que tengo</label></div>
+  <div id="alist"></div>
+  <p class="note" style="margin-top:12px">Los materiales para hacer munición se apuntan en Fabricar munición, en «Tengo esto…».</p>
+  <h2 class="big" id="planh">Qué me llevo</h2>
+  <p>Elige para qué sales y cuánto peso quieres gastar en armas. Te preparo el mejor equipo solo con lo que tienes.</p>
+  <div class="fcols pcols">
+    <div>
+      <div class="sel"><label for="pgoal">Objetivo</label><select id="pgoal"></select></div>
+      <div class="sel"><label for="pkg">Peso máximo</label><input id="pkg" type="number" min="0.5" max="50" step="0.5" inputmode="decimal"></div>
+      <div class="sel"><label for="pn">Balas, como mucho</label><input id="pn" type="number" min="1" max="999" inputmode="numeric"></div>
+      <div class="sel"><label for="phold">Llevo el arma</label><select id="phold"></select></div>
+      <div class="sel"><label for="pbag">Cargadores y balas</label><select id="pbag"></select></div>
+      <label class="chk"><input type="checkbox" id="ptwo">Llevar una segunda arma, colgada o en funda</label>
+      <details class="more"><summary><span>Balas que tengo <small id="pbalt"></small></span></summary><div id="pbal"></div></details>
+    </div>
+    <div><p id="pstate" class="note" role="status"></p><div id="pout"></div></div>
+  </div>
+  <h2 class="big" id="routeh">Qué me falta y dónde buscarlo</h2>
+  <div class="fcols">
+    <div>
+      <h3>Quiero montar</h3>
+      <div id="rlist"></div>
+      <div id="raddl" class="line"><label for="radd">Añadir otra</label><select id="radd"></select><button id="raddb">Añadir</button></div>
+    </div>
+    <div id="rroute"></div>
+  </div>
+  <h2 class="big">Copia de seguridad</h2>
+  <p>Guarda en un archivo tu arsenal, tus armas guardadas, tu personaje, tus materiales y la comparación. Si borras los datos del navegador o cambias de ordenador, lo recuperas todo con ese archivo.</p>
+  <p class="line"><button id="bsave" class="main">Guardar copia</button><button id="bload">Recuperar copia</button><input id="bfile" type="file" accept=".json,application/json" hidden></p>
+  <p id="bsay" role="status"></p>
+  <div id="bask" class="warn" hidden><p>Esto <b>sustituye</b> todo lo que tienes ahora en este navegador.</p><p class="line" style="margin:0"><button id="byes" class="main">Sí, recuperar</button><button id="bno">Cancelar</button></p></div>
+</section>
+
+<section id="t-municion" class="band" hidden>
+  <h1>Munición</h1>
+  <p class="line"><label for="cal">Calibre</label><select id="cal"></select></p>
+  <div class="scroll"><table id="ammo" class="stack"></table></div>
+  <p style="margin-top:20px"><button id="tofab" class="main">Cómo fabricar este calibre</button></p>
+</section>
+
+<section id="t-fabricar" class="band" hidden>
+  <h1>Fabricar munición</h1>
+  <div id="fmode" class="pick" role="group" aria-label="Qué quieres calcular"></div>
+  <div class="line fctl"><label for="fcal">Calibre</label><select id="fcal"></select>
+    <span id="fq" class="line"><label for="fn">Cuántos cartuchos</label><input id="fn" type="number" min="1" max="10000" inputmode="numeric">
+    <span class="presets"><button data-n="50">50</button><button data-n="100">100</button><button data-n="200">200</button><button data-n="500">500</button></span></span></div>
+  <div id="fab">
+    <ol id="chain" class="chain"></ol>
+    <h2 id="fhowt"></h2>
+    <div id="fhow"></div>
+    <div class="fcols">
+      <div>
+        <h2 id="fneedt"></h2>
+        <div id="fopts" class="checks"></div>
+        <div id="fneed"></div>
+      </div>
+      <div>
+        <h2>Calidad según tu nivel</h2>
+        <div id="fgrade"></div>
+        <h2>Cuánto tardas</h2>
+        <div id="ftime"></div>
+        <h2>Qué comparte con otros calibres</h2>
+        <div id="fshare"></div>
+      </div>
+    </div>
+    <details class="more" id="fcastd"><summary>Fundir tus propias balas</summary><div id="fcast" class="in"></div></details>
+    <details class="more"><summary>Subir de nivel</summary><div id="fxp" class="in"></div></details>
+    <details class="more"><summary>Errores típicos</summary><div class="in"><ul>
+      <li>La prensa se deja <b>en el suelo, a una casilla como mucho</b>. La matriz y los materiales van en tu inventario o en una mochila que lleves encima.</li>
+      <li>Haz clic derecho cerca de la prensa y elige «Recargar munición». Si sale en gris, el propio menú dice qué falta.</li>
+      <li>No te muevas: caminar corta el trabajo. Lo ya fabricado no se pierde.</li>
+      <li>Para la escopeta hace falta la recargadora MEC en el inventario <b>y también</b> una prensa normal en el suelo.</li>
+      <li>La pólvora de pistola y la de fusil no se pueden cambiar una por otra.</li>
+      <li>Si llevas pólvora buena e improvisada, se gasta primero la buena. Con las balas pasa igual: antes las compradas que las fundidas.</li>
+      <li>Con el extractor de balas recuperas la vaina, la bala y la pólvora de un cartucho, pero <b>no el fulminante</b>.</li>
+      <li>Con unos alicates, el juego base saca pólvora improvisada de un cartucho, pero pierdes todo lo demás.</li>
+      <li>El .22 LR no se puede fabricar ni desmontar con el extractor.</li>
+    </ul></div></details>
+  </div>
+  <div id="have" hidden>
+    <div id="hone" class="fcols">
+      <div><h2>Qué tienes para este calibre</h2><div id="hin"></div><div id="hlevel"></div>
+      <p class="note">También necesitas una prensa colocada a tu lado. Lo que pongas aquí se guarda en este navegador.</p></div>
+      <div><h2>Qué te sale</h2><div id="hout"></div></div>
+    </div>
+    <h2 class="big">¿Qué puedo fabricar con esto?</h2>
+    <details class="more" id="halld"><summary>Rellenar todo mi almacén</summary><div id="hall"></div><p><button id="hclear">Vaciar almacén</button></p></details>
+    <div id="hcan"></div>
+    <div id="hnear"></div>
+  </div>
+  <p id="fno" hidden>Este calibre no se puede fabricar: el mod no tiene receta para él. Solo se consigue encontrándolo.</p>
+</section>
+
+<section id="t-donde" class="band" hidden>
+  <h1>Dónde encontrar cada cosa</h1>
+  <p class="note">Rareza que fija el mod en cada sitio. No es un porcentaje exacto: también influyen los ajustes de botín del servidor.</p>
+  <div class="line"><label for="lootq">Buscar</label><input id="lootq" type="search" placeholder="Pieza, arma o munición">
+  <label for="lootp">Lugar</label><select id="lootp"></select></div>
+  <div id="loot"></div>
+</section>
+
+<section id="t-servidor" class="band" hidden>
+  <h1>Ajustes del servidor</h1>
+  <p>Pon aquí los valores de tu servidor y todos los cálculos de la web los usarán.</p>
+  <div id="srv"></div>
+  <h2>Opciones propias del mod</h2>
+  <div class="scroll"><table id="sbx" class="stack"></table></div>
+</section>
+
+<section id="t-metodo" class="band text" hidden>
+  <h1>De dónde salen los números</h1>
+  <h2>Del mod</h2>
+  <p>Las armas, piezas, cargadores, municiones, compatibilidades y lugares se han leído de los archivos del mod. El efecto de cada pieza se calcula con las mismas operaciones y en el mismo orden que el mod.</p>
+  <h2>Del juego</h2>
+  <p>El acierto, el crítico, el retroceso y los encasquillamientos siguen las fórmulas de Project Zomboid 42.23. Si el juego se actualiza, pueden cambiar.</p>
+  <h2>Qué debes saber</h2>
+  <ul>
+    <li>Ningún arma exige un nivel mínimo para usarla. Por eso la web dice qué nivel necesitas para acertar un porcentaje concreto.</li>
+    <li>Puntería mejora el acierto, el alcance de la mira, el crítico y el retroceso. No aumenta el daño de cada bala.</li>
+    <li>El acierto se calcula a pie y contra un zombi quieto. No incluye disparar desde un vehículo ni los cascos que reducen la visión.</li>
+    <li>El daño es contra un zombi sin protección. Una bala que ya ha atravesado a otro zombi hace una quinta parte.</li>
+    <li>En las escopetas el daño es por perdigón. Cuántos dan en el blanco depende de la dispersión y la distancia.</li>
+    <li>En «Fabricar munición», los tiempos son sin dolor en las manos, tristeza ni alcohol, que alargan el trabajo. El rasgo Recargador descuidado estropea cartuchos al azar, así que ahí las cantidades son una media.</li>
+    <li>En «Recomiéndame», los números salen de los mismos cálculos, pero cuánto importa cada cosa lo ha elegido esta web. Lo explica en «Cómo decide».</li>
+    <li>El simulador hace las tiradas en el mismo orden que el juego. El juego saca un número de 0 a 99 y acierta si es menor o igual que el porcentaje, así que en la práctica aciertas un punto más de lo que marca.</li>
+    <li>En «Qué me llevo», el peso se cuenta como en el juego: el arma es la suma de sus piezas, el cargador puesto y cada bala. En las manos cuenta el 30 %, colgada el 70 %, y lo que va en una mochila puesta pierde lo que ella reduzca. Qué arma va primero sale del mismo reparto de puntos que en Recomiéndame, más un poco por las balas que puedes llevar: eso es criterio de esta web.</li>
+    <li>La foto no muestra el cargador ni las piezas internas, igual que el banco de trabajo del mod.</li>
+    <li>Estos cálculos se han comprobado contra los archivos, no disparando dentro de una partida.</li>
+  </ul>
+</section>
+</main>
+<footer class="band note"><p>Web no oficial, hecha por aficionados. Las armas, sus fotos y sus datos son del mod <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3813655486" rel="noopener">Gunsmith: The 1993 Arsenal</a> y de su autor. Project Zomboid, los zombis y el coche del simulador son de The Indie Stone.</p></footer>
+
+<nav id="mnav" aria-label="Secciones principales">
+  <button data-tab="config"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h19v4h-9l-1 2H8l-1.500 5H3l1.500-7H2z"/></svg>Mi arma</button>
+  <button data-tab="recomendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>Recomendar</button>
+  <button data-tab="simular"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 1.500v6M12 16.500v6M1.500 12h6M16.500 12h6"/></svg>Simulador</button>
+  <button data-tab="arsenal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM8 8V4h8v4M3 13h18"/></svg>Mi arsenal</button>
+  <button id="mmore" aria-expanded="false" aria-controls="msheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Más</button>
+</nav>
+<div id="msheet" hidden>
+  <button data-tab="comparar">Comparar</button><button data-tab="municion">Munición</button><button data-tab="fabricar">Fabricar munición</button><button data-tab="donde">Dónde encontrar</button><button data-tab="servidor">Servidor</button><button data-tab="metodo">Cálculos</button>
+</div>
+
+<p id="toast" class="toast" role="status" hidden></p>
+<div id="aask" class="toast" role="status" hidden><p id="askt"></p><p class="line" style="margin:0"><button id="askyes" class="main">Sí, apuntarlas</button><button id="askno">No</button></p></div>
+
+<dialog id="dlg" aria-labelledby="dlgt">
+  <div class="dhead"><h2 id="dlgt">Elige un arma</h2><button id="dlgx">Cerrar</button></div>
+  <div class="line"><label for="gq">Buscar</label><input id="gq" type="search" placeholder="Nombre o calibre">
+  <label for="gc">Tipo</label><select id="gc"><option value="">Todas</option><option value="handgun">Pistolas y revólveres</option><option value="rifle">Fusiles, carabinas y subfusiles</option><option value="shotgun">Escopetas</option></select></div>
+  <div id="saved"></div>
+  <div id="grid"></div>
+</dialog>
+
+<dialog id="find" aria-label="Buscar">
+  <div class="fbar"><label for="findq">Buscar</label><input id="findq" type="search" placeholder="Tasco, 9 mm, Glock…" autocomplete="off"><button id="findx">Cerrar</button></div>
+  <div id="findr"></div>
+  <div id="finds" hidden></div>
+</dialog>
+
+<script src="datos.js?v=1"></script>
+<script src="municion.js?v=1"></script>
+<script src="motor.js?v=1"></script>
+<script src="zombi.js?v=1"></script>
+<script src="tiro3d.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
